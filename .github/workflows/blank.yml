@@ -1,0 +1,46 @@
+
+name: PC Virtual Windows
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Iniciar Windows
+        shell: pwsh
+        run: |
+          Write-Host "Iniciando PC Virtual Windows"
+          Write-Host "Preparando ambiente..."
+          Get-ComputerInfo | Select-Object WindowsProductName
+          Write-Host "Windows iniciado!"
+
+      - name: Verificar memoria
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem |
+          Select-Object TotalVisibleMemorySize, FreePhysicalMemory
+
+      - name: Verificar processador
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor |
+          Select-Object Name, NumberOfCores
+
+      - name: Preparar ambiente
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\PCVirtual"
+          Write-Host "Pasta criada!"
+          Write-Host "Ambiente preparado!"
+          Write-Host "Execucao concluida!"
